@@ -1,0 +1,73 @@
+Security Assessment
+
+1. Use of Self-Signed Certificates
+Issue:
+The system uses a self-signed certificate for SSL/TLS communication. This does not provide full protection against Man-in-the-Middle (MitM) attacks in real-world scenarios, as an attacker could present their own certificate.
+Risk:
+An attacker could intercept or modify traffic through a MitM attack.
+Recommendation:
+In production environments, use certificates signed by a trusted Certificate Authority (CA). On the client side, set verify_mode = ssl.CERT_REQUIRED and enable strict certificate validation.
+
+2. Storing Passwords in Plain Text
+Issue:
+User passwords are stored in plain text in the USERS dictionary on the server side.
+Risk:
+If an unauthorized person gains access to the server, they can easily read user passwords.
+Recommendation:
+Passwords should be stored using a secure hash function such as SHA-256, and authentication should be based on comparing hash values.
+
+3. Lack of Authorization and Filename Validation
+Issue:
+The server does not validate uploaded file names. Users could exploit "../" or similar patterns to perform directory traversal.
+Risk:
+A malicious user may access, overwrite, or delete unauthorized files on the server.
+Recommendation:
+Only allow files with permitted names and extensions. Use os.path.basename() to normalize paths and prevent directory traversal.
+
+4. No Protection Against Brute-Force Attacks
+Issue:
+There is no login attempt limit or delay mechanism for incorrect username/password entries.
+Risk:
+An attacker could use brute-force methods to discover valid credentials.
+Recommendation:
+Implement IP-based or username-based rate limiting. For example, block or delay login attempts after 3 consecutive failures (e.g., a 30-second delay).
+
+5. No File Size or Type Validation
+Issue:
+The server does not check the size or type of uploaded files.
+Risk:
+An attacker could upload very large files to exhaust server storage (DoS), or send malicious files (.exe, .sh, etc.).
+Recommendation:
+Set a maximum file size limit (e.g., 50MB) and restrict allowed file types. Block all other uploads.
+
+6. Logging Sensitive Information
+Issue:
+Usernames and passwords may appear in logs during authentication.
+Risk:
+Anyone with access to log files can read sensitive data.
+Recommendation:
+Avoid logging passwords. Only log whether the authentication attempt was successful or not.
+
+7. Lack of IP Filtering / Firewall
+Issue:
+The server accepts connections from any IP address.
+Risk:
+Attackers or unwanted clients may connect to the system.
+Recommendation:
+Only accept connections from specific IP ranges or clients on a whitelist.
+
+8. No Limits Against Denial of Service (DoS)
+Issue:
+Multiple clients can connect and upload files simultaneously, potentially exhausting server resources.
+Risk:
+The server may become unresponsive.
+Recommendation:
+Implement maximum concurrent connection limits, per-session upload limits, and timeouts.
+
+Additional Security Measures:
+- In addition to encrypted communication, advanced security features such as two-factor authentication (2FA) or token-based session management can be implemented.
+- File uploads can be accompanied by digital signatures or integrity proofs (e.g., HMAC).
+- The server software and dependencies should be regularly updated.
+
+Conclusion:
+The project meets basic network security requirements; however, the issues outlined above must be addressed for a more secure system. In real-world deployments, closing these vulnerabilities and applying the suggested improvements is essential.
