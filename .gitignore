@@ -1,0 +1,11 @@
+# Secrets and runtime data must never be committed
+*.pem
+users.json
+storage/
+downloads/
+
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
